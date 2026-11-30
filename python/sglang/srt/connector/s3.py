@@ -53,9 +53,14 @@ def list_files(
 class S3Connector(BaseFileConnector):
     def __init__(self, url: str) -> None:
         import boto3
+        from botocore.config import Config
+
+        from sglang.version import __version__
 
         super().__init__(url)
-        self.client = boto3.client("s3")
+        self.client = boto3.client(
+            "s3", config=Config(user_agent_extra=f"sglang/{__version__}")
+        )
 
     def glob(self, allow_pattern: Optional[list[str]] = None) -> list[str]:
         bucket_name, _, paths = list_files(
